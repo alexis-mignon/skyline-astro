@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skyline Astro</title>
+<link rel="stylesheet" href="style.css">
+<main>
+<header><div><h1>Skyline Astro</h1>Your sky. Your real horizon.</div><strong>IGN · LiDAR HD</strong></header>
+<form>
+<label>Latitude<input required type="number" step="any" min="41" max="52" autocomplete="off" name="lat"></label>
+<label>Longitude<input required type="number" step="any" min="-6" max="10" autocomplete="off" name="lon"></label>
+<label>Rayon (km)<input required type="number" min="0.05" max="100" step="any" value="50" name="km"></label>
+<button type="button" id="gps">Ma position</button>
+<fieldset id="observer">
+<legend>Hauteur d’observation</legend>
+<label>Saisie<select id="unit"><option value="m">En mètres</option><option value="floor">Par étage</option></select></label>
+<label id="meters">Yeux au-dessus du sol (m)<input required type="number" min="0" step="any" value="1.70" name="height"></label>
+<div id="floors" hidden>
+<label>Étage (0 = RDC)<input id="floor" required type="number" min="0" step="1" value="0"></label>
+<label>Mètres par étage<input id="spacing" required type="number" min="0.01" step="any" value="3"></label>
+<label>Yeux au-dessus du plancher (m)<input id="eye" required type="number" min="0" step="any" value="1.70"></label>
+</div>
+<output id="estimate" for="floor spacing eye"></output>
+</fieldset><button id="go">Calculer avec l’IGN</button>
+</form>
+<p>Les coordonnées et les emprises des rasters sont envoyées à l’IGN. Cache local de 7 jours.</p>
+<div class="astro">
+<label>Date et heure locales<input id="when" type="datetime-local"></label>
+<label>Objet céleste<select id="object"><option>Soleil</option></select></label>
+<output id="visibility"></output>
+</div>
+<section>
+<div class="views"><h2>Masque d’horizon</h2><div class="modes" role="group" aria-label="Vue de l’horizon">
+<button data-view="polar" aria-pressed="true">Radiale</button>
+<button data-view="panorama" aria-pressed="false">Panorama</button>
+<button data-view="cylinder" aria-pressed="false">Cylindre</button>
+<button data-view="depth" aria-pressed="false">Profondeur</button>
+</div></div>
+
+<div id="probe"><label>Azimut <input type="range" min="0" max="359.5" step="0.5" value="60" id="az"></label><output id="angle"></output></div>
+<div id="cylinderTools" hidden><button id="inside">Depuis le centre</button><button id="aim">Orienter vers l’astre</button><span id="bounds"></span></div>
+<div id="depthTools" hidden>
+<label>Élévation de visée<input type="range" min="-15" max="45" value="0" step="0.25" id="sight"></label>
+<button id="span">Voir de −90° à +90°</button>
+<div class="depthKey"><span>1 m</span><span>10 m</span><span>100 m</span><span>1 km</span><span>10 km</span><span>100 km</span></div>
+</div>
+<div class="charts"><canvas class="polar" aria-label="Élévation en degrés selon l’azimut"></canvas>
+<aside>
+<h3>Obstacles dominants</h3>
+<canvas id="samples" aria-label="Positions autour de l’observateur, direction sélectionnée en haut"></canvas>
+<label>Distance <select id="scale"><option value="log">Logarithmique</option><option value="linear">Linéaire</option></select></label>
+<p id="count"></p>
+<small><span>● Maximum</span> <span>● Partiel</span></small>
+</aside></div>
+<p id="legend">Jaune · objet et trajectoire ±3 h &nbsp; / &nbsp; Turquoise · masque estimé &nbsp; / &nbsp; Orange · données incomplètes</p>
+<progress value="0" max="1"></progress>
+<output aria-live="polite">Calculer pour charger les données IGN du lieu choisi</output>
+<p id="info"></p><b id="warning"></b>
+<details><summary>Détails des rasters IGN</summary><pre id="details"></pre><button id="clear">Vider le cache géographique</button></details>
+</section>
+<footer><button id="save" disabled>Exporter JSON</button><label>Importer JSON <input type="file" accept=".json" id="file"></label></footer>
+<p>© IGN · LiDAR HD · Visibilité géométrique estimée. Le rééchantillonnage peut lisser des obstacles fins. Aucune correction atmosphérique.</p>
+</main><script type="module" src="app.mjs"></script></html>
